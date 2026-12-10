@@ -20,7 +20,7 @@ test_exp_scalar(void)
         f64 std_math = exp(x);
         f64 eagle_math = eagle_exp(x);
 
-        int64_t diff = f64_ulp_distance(std_math, eagle_math, 10);
+        int64_t diff = f64_ulp_distance(std_math, eagle_math);
         ++count;
 
         if(diff > 0) { ++count1; }
@@ -66,7 +66,7 @@ test_exp_avx2(void)
 
         for(int j = 0; j < 4; ++j)
         {
-            int64_t diff = f64_ulp_distance(std_math[j], eagle_math.arr[j], 10);
+            int64_t diff = f64_ulp_distance(std_math[j], eagle_math.arr[j]);
             ++count;
 
             if(diff > 0) { ++count1; }
@@ -117,7 +117,7 @@ test_exp_avx512(void)
 
         for(int j = 0; j < 8; ++j)
         {
-            int64_t diff = f64_ulp_distance(std_math[j], eagle_math.arr[j], 10);
+            int64_t diff = f64_ulp_distance(std_math[j], eagle_math.arr[j]);
             ++count;
 
             if(diff > 0) { ++count1; }
