@@ -280,7 +280,7 @@ static inline b32 coy_channel_receive(CoyChannel *chan, void **out);
  *                                                      Task Thread
  *---------------------------------------------------------------------------------------------------------------------------
  * A thread paired with input and output channels. The channels need to be set up separately. This is useful for building
- * pipeline style concurrency. Since CoyChannel is multi-producer, multi-consumer channel, each stage of a pipeline can
+ * pipeline style concurrency. Since CoyChannel is a multi-producer, multi-consumer channel, each stage of a pipeline can
  * fork out for parallelism or fork in for aggregation.
  *
  * The create function takes care of calling register sender / receiver on the channels for the user, but the user must
