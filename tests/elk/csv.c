@@ -145,13 +145,137 @@ test_unquote(void)
 }
 
 /*---------------------------------------------------------------------------------------------------------------------------
+ *
+ *                                                        Test PSV
+ *
+ *-------------------------------------------------------------------------------------------------------------------------*/
+static char *sample_one_psv = 
+    "col1|col2| col3 | col4|col5 |col6\n"
+    "1|2|3|4|5|6\n"
+    "\"Frank \"\"The Tank\"\" Johnson\"|867-5309|unquoted string| 4|5| 6\n"
+    "row4-col0|row4-col1|row4-col4|row4-col3|row4-col4|row4-col5\n"
+    "row5-col0|||||row5-col5\n";
+
+static void
+test_one_full_psv(void)
+{
+    ElkStr sample = elk_str_from_cstring(sample_one_psv);
+
+    ElkPsvParser p_ = elk_psv_create_parser(sample);
+    ElkPsvParser *p = &p_;
+
+    size rows = 0;
+    size cols = 0;
+
+    ElkPsvToken t;
+    while(!elk_psv_finished(p))
+    {
+        t = elk_psv_next_token(p);
+
+        Assert(!p->error);
+
+        rows = t.row > rows ? t.row : rows;
+        cols = t.col > cols ? t.col : cols;
+
+        //fprintf(stderr, "row=%"PRIdPTR" col=%"PRIdPTR" error=%d value = __%.*s__\n", 
+        //        t.row, t.col, p->error, (int)t.value.len, t.value.start);
+    }
+
+    rows++; // since numbers start at 0
+    cols++; // since numbers start at 0
+
+    Assert(rows == 5 && cols == 6);
+}
+
+/* Either test one or test two for the fast version will force an odd alignment so we can be sure that works with the 
+ * SIMD versions.
+ */
+static void
+test_one_fast_psv(void)
+{
+    ElkStr sample = elk_str_from_cstring(sample_one_psv);
+
+    // Print the alignment, good to know if we're always testing 32-byte aligned strings.
+    //for(u64 a = 1; a <= 64; a <<= 1)
+    //{
+    //    printf("Alignment = %2"PRIu64"?  %2s\n", a, (uptr)sample.start % a == 0 ? "Yes" : "No");
+    //}
+
+    ElkPsvParser p_ = elk_psv_create_parser(sample);
+    ElkPsvParser *p = &p_;
+
+    size rows = 0;
+    size cols = 0;
+
+    ElkPsvToken t;
+    while(!elk_psv_finished(p))
+    {
+        t = elk_psv_next_token(p);
+
+        Assert(!p->error);
+
+        rows = t.row > rows ? t.row : rows;
+        cols = t.col > cols ? t.col : cols;
+
+        //printf("row=%"PRIdPTR" col=%"PRIdPTR" error=%d value = __%.*s__\n", 
+        //        t.row, t.col, p->error, (int)t.value.len, t.value.start);
+    }
+
+    rows++; // since numbers start at 0
+    cols++; // since numbers start at 0
+
+    Assert(rows == 5 && cols == 6);
+}
+
+static void
+test_two_fast_psv(void)
+{
+    ElkStr sample = elk_str_from_cstring(sample_one_psv + 69);
+    //fprintf(stderr, "__%s__\n", sample_one_psv + 69);
+
+    // Print the alignment, good to know if we're always testing 32-byte aligned strings.
+    //for(u64 a = 1; a <= 64; a <<= 1)
+    //{
+    //    printf("Alignment = %2"PRIu64"?  %2s\n", a, (uptr)sample.start % a == 0 ? "Yes" : "No");
+    //}
+
+    ElkPsvParser p_ = elk_psv_create_parser(sample);
+    ElkPsvParser *p = &p_;
+
+    size rows = 0;
+    size cols = 0;
+
+    ElkPsvToken t;
+    while(!elk_psv_finished(p))
+    {
+        t = elk_psv_next_token(p);
+
+        Assert(!p->error);
+
+        rows = t.row > rows ? t.row : rows;
+        cols = t.col > cols ? t.col : cols;
+
+        //printf("row=%"PRIdPTR" col=%"PRIdPTR" error=%d value = __%.*s__\n", 
+        //        t.row, t.col, p->error, (int)t.value.len, t.value.start);
+    }
+
+    rows++; // since numbers start at 0
+    cols++; // since numbers start at 0
+
+    Assert(rows == 3 && cols == 6);
+}
+
+/*---------------------------------------------------------------------------------------------------------------------------
  *                                                       All tests
  *-------------------------------------------------------------------------------------------------------------------------*/
 void
 elk_csv_tests(void)
 {
     test_one_full();
+    test_one_full_psv();
     test_one_fast();
+    test_one_fast_psv();
     test_two_fast();
+    test_two_fast_psv();
     test_unquote();
 }
